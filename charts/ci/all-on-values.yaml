@@ -29,6 +29,3 @@ harbor:
       s3:
         bucket: fake-bucket
         regionendpoint: https://s3.example.test
-  database:
-    external:
-      host: fake-db.example.test

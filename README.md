@@ -4,7 +4,8 @@
 
 Install upstream Harbor chart 1.18.0, application 2.14.0, without changes to its
 templates. Add five InfisicalStaticSecrets and the existing Traefik IngressRoute.
-Harbor uses external PostgreSQL (`pg-prod` CNPG cluster) and S3 storage (MinIO).
+Harbor uses its own CNPG cluster from our `cnpg-cluster` chart (see Database
+dependency) and S3 storage (MinIO).
 This wrapper also installs our custom Redis chart from
 `oci://ghcr.io/raulstechtips/charts/redis`, pinned to
 `0.1.0-main-4353890-1`.
@@ -15,9 +16,10 @@ The upstream Harbor Redis remains disabled (`harbor.redis.type: external`).
 1. Make sure these exist: the Infisical operator with its v1beta1 StaticSecret CRD,
    Traefik, and `default/infisical-prod-universal-auth`.
 2. Make sure the external services are ready:
-   - PostgreSQL has an empty `registry` database and the user `pg-harbor-admin`.
-     The Secret `pg-harbor-database-credentials-secret` (key `password`) exists in
-     namespace `harbor`.
+   - The CNPG operator is installed. The release creates `harbor-cnpg-cluster` and
+     its Secret `harbor-cnpg-cluster-app`.
+   - `raulstechtips-internal-ca-key-pair` (key `ca.crt`) is in namespace `harbor`,
+     for `sslmode=verify-full`.
    - The S3 bucket exists.
    - The Secret `harbor-redis-secret` has key `REDIS_PASSWORD`, or
      `redisSecret.enabled: true` synchronizes it from Infisical `/harbor/redis`.
@@ -29,12 +31,13 @@ The upstream Harbor Redis remains disabled (`harbor.redis.type: external`).
    | `/harbor/app` | `HARBOR_ADMIN_PASSWORD`, `HARBOR_SECRET_KEY` |
    | `/harbor/registry` | `HARBOR_REGISTRY_PASSWD`, `HARBOR_REGISTRY_HTPASSWD` |
    | `/harbor/redis` | `HARBOR_REDIS_PASSWORD` |
-   | `/minio/users/longhorn` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` |
+   | `/minio/users/harbor/rw` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` |
 
 4. Make sure the TLS Secret (for example `prod-raulstechtips-tls`) is available in
    namespace `harbor`.
-5. Publish the chart to GHCR through CI. Set `targetRevision` in
-   `cluster-config/argo/dev/harbor.yaml` to the CI chart version.
+5. Publish the chart to GHCR through CI. CI does not update Argo
+   (`argo-deploy: false`); set `targetRevision` in
+   `cluster-config/argo/prod/harbor.yaml` to the CI chart version by hand.
 6. When you adopt an existing install, do the steps in Adoption notes first.
 7. Sync the Application manually. Check that the StaticSecrets have synced, all
    Deployments are healthy, you can log in, and `docker login` / `docker push` work.
@@ -50,15 +53,46 @@ The upstream Harbor Redis remains disabled (`harbor.redis.type: external`).
 | `ingressRoute` | Enabled switch, host, TLS Secret, entry points, class, middlewares |
 | `harbor` | Values passed unchanged to the dependency |
 | `redis` | Custom Redis dependency; standalone, existing credential Secret, TLS disabled |
+| `cnpg-cluster` | Own CNPG cluster: `storage.size: 5Gi`, `walStorage.size: 2Gi`, limits 4 CPU / 2Gi, `max_connections: "200"`; other keys from the cnpg-cluster chart |
 
 Secret sync and routing are off by default. Redis is installed by default.
 `cluster-config/apps/dev/harbor.yaml` enables
 them and gives the environment values: host, external URL, S3 bucket and endpoint,
-and database host. No secret values are stored in these files. The CI values use
+No secret values are stored in these files. The CI values use
 fake connection names and `example.test` hosts.
 
 The dependency values contain only differences from upstream defaults. The images
 use the full `docker.io/` name, because the live Deployments use it.
+
+## Database dependency
+
+The `cnpg-cluster` dependency creates the CNPG cluster `harbor-cnpg-cluster` in the
+release namespace:
+
+- 3 instances, one per node, with a switchover on updates.
+- 5Gi data and 2Gi WAL storage (Longhorn local). Limits 4 CPU and 2Gi memory for
+  each instance. The chart calculates the Postgres and WAL parameters from the
+  limits and the WAL size. `max_connections` is 200.
+- TLS from the internal CA, daily volume snapshot backups with 14-day retention.
+- `initdb` creates database `app` with owner `app`. CNPG generates the password and
+  writes the Secret `harbor-cnpg-cluster-app`.
+
+Harbor connects to `harbor-cnpg-cluster-rw` as `app`, database `app`, and reads the
+password from `harbor-cnpg-cluster-app` (key `password`). It uses
+`sslmode=verify-full`: `harbor.caBundleSecretName` adds the internal CA to the
+system trust store of the Harbor pods, and the CNPG server certificate has the
+`-rw` service names. Each pod that uses the database opens at most 25 connections
+(`harbor.database.maxOpenConns`) and keeps at most 5 idle. Keep the total below
+`max_connections`.
+
+If CNPG generates a new password (for example after a restore), restart the Harbor
+pods, because they read it as environment variables. If the internal CA changes,
+restart them too, because they read the CA bundle at start.
+
+A new cluster starts with an empty `app` database. To move data in, keep Harbor
+stopped, sync only the CNPG objects, and restore with
+`platform-operations/scripts/cnpg/copy.sh` before Harbor starts. If Harbor starts
+on an empty database, it creates a new schema and a new admin user.
 
 ## Redis password
 

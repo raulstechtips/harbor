@@ -37,7 +37,7 @@ tests:
             name: POSTGRESQL_PASSWORD
             valueFrom:
               secretKeyRef:
-                name: pg-harbor-database-credentials-secret
+                name: harbor-cnpg-cluster-app
                 key: password
       - contains:
           path: spec.template.spec.containers[0].env
@@ -47,6 +47,51 @@ tests:
               secretKeyRef:
                 name: harbor-registry-secret-v1
                 key: REGISTRY_PASSWD
+  - it: connects core to the own CNPG cluster with verify-full and a bounded pool
+    template: charts/harbor/templates/core/core-cm.yaml
+    asserts:
+      - equal:
+          path: data.POSTGRESQL_HOST
+          value: harbor-cnpg-cluster-rw.harbor.svc.cluster.local
+      - equal:
+          path: data.POSTGRESQL_DATABASE
+          value: app
+      - equal:
+          path: data.POSTGRESQL_USERNAME
+          value: app
+      - equal:
+          path: data.POSTGRESQL_SSLMODE
+          value: verify-full
+      - equal:
+          path: data.POSTGRESQL_MAX_OPEN_CONNS
+          value: "25"
+      - equal:
+          path: data.POSTGRESQL_MAX_IDLE_CONNS
+          value: "5"
+  - it: adds the internal CA to the core trust store
+    template: charts/harbor/templates/core/core-dpl.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: ca-bundle-certs
+            mountPath: /harbor_cust_cert/custom-ca.crt
+            subPath: ca.crt
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: ca-bundle-certs
+            secret:
+              secretName: raulstechtips-internal-ca-key-pair
+  - it: adds the internal CA to the jobservice trust store
+    template: charts/harbor/templates/jobservice/jobservice-dpl.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: ca-bundle-certs
+            mountPath: /harbor_cust_cert/custom-ca.crt
+            subPath: ca.crt
   - it: reads S3 credentials from the Infisical Secret
     template: charts/harbor/templates/registry/registry-dpl.yaml
     asserts:
