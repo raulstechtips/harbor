@@ -35,12 +35,12 @@ registrySecret:
     REGISTRY_PASSWD: HARBOR_REGISTRY_PASSWD
     REGISTRY_HTPASSWD: HARBOR_REGISTRY_HTPASSWD
 
-# Registry storage credentials. The live source path is the MinIO longhorn user.
+# Registry storage credentials: the read-write access key of the Harbor bucket user.
 s3Secret:
   enabled: false
   secretName: harbor-s3-secret
-  secretPath: /minio/users/longhorn
-  recursive: true
+  secretPath: /minio/users/harbor/rw
+  recursive: false
   refreshInterval: 60s
   keys:
     REGISTRY_STORAGE_S3_ACCESSKEY: AWS_ACCESS_KEY_ID
@@ -66,6 +66,24 @@ redis:
     passwordKey: REDIS_PASSWORD
   tls:
     enabled: false
+
+# Own CNPG cluster "harbor-cnpg-cluster" from the cnpg-cluster dependency (3 instances).
+# CNPG generates the owner Secret harbor-cnpg-cluster-app (database app, owner app);
+# harbor.database reads it. No Infisical secret is needed to start the database.
+cnpg-cluster:
+  storage:
+    # The registry database is small (18 MB in 2026-12); job logs are stored in it too.
+    size: 5Gi
+  walStorage:
+    # Low write rate; the chart derives the WAL limits from this size.
+    size: 2Gi
+  # Resources stay at the cnpg-cluster defaults. If you raise resources.limits.memory, also raise
+  # resources.requests.memory to at least 25% of it: the chart sets shared_buffers to 25% of the
+  # limit, and the CNPG webhook rejects a memory request lower than shared_buffers.
+  postgresql:
+    parameters:
+      # Room for harbor.database.maxOpenConns on every pod that uses the database.
+      max_connections: "200"
 
 ingressRoute:
   enabled: false
@@ -100,6 +118,9 @@ harbor:
       s3:
         existingSecret: harbor-s3-secret
         region: us-east-1
+  # The internal CA that signs the CNPG server certificate. Harbor adds key ca.crt to
+  # the system trust store of core, jobservice, registry and exporter (sslmode verify-full).
+  caBundleSecretName: raulstechtips-internal-ca-key-pair
   existingSecretAdminPassword: harbor-admin-credentials-secret
   existingSecretSecretKey: harbor-secret-key
   cache:
@@ -251,9 +272,17 @@ harbor:
   database:
     type: external
     external:
-      username: pg-harbor-admin
-      # The password comes from this Secret (reflected from the CNPG namespace), key "password".
-      existingSecret: pg-harbor-database-credentials-secret
+      host: harbor-cnpg-cluster-rw.harbor.svc.cluster.local
+      username: app
+      coreDatabase: app
+      # The password comes from the Secret that CNPG generates, key "password".
+      existingSecret: harbor-cnpg-cluster-app
+      # The CNPG certificate has the -rw service names; the CA comes from caBundleSecretName.
+      sslmode: verify-full
+    # Connection pool for each pod that uses the database. Keep the total below
+    # cnpg-cluster max_connections (200, of which 3 are for the superuser).
+    maxOpenConns: 25
+    maxIdleConns: 5
   redis:
     type: external
     external:

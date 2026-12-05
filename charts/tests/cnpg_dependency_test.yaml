@@ -1,0 +1,73 @@
+suite: CNPG cluster dependency wiring
+templates:
+  - charts/cnpg-cluster/templates/cluster.yaml
+  - charts/cnpg-cluster/templates/role-secrets.yaml
+release:
+  name: harbor
+  namespace: harbor
+tests:
+  - it: names the Cluster harbor-cnpg-cluster with 3 instances, one per node
+    template: charts/cnpg-cluster/templates/cluster.yaml
+    asserts:
+      - isKind:
+          of: Cluster
+      - equal:
+          path: metadata.name
+          value: harbor-cnpg-cluster
+      - equal:
+          path: spec.instances
+          value: 3
+      - equal:
+          path: spec.affinity.podAntiAffinityType
+          value: required
+  - it: uses 5Gi data and 2Gi WAL storage
+    template: charts/cnpg-cluster/templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.storage.size
+          value: 5Gi
+      - equal:
+          path: spec.walStorage.size
+          value: 2Gi
+  - it: keeps the cnpg-cluster default resources, with a memory request that covers shared_buffers
+    template: charts/cnpg-cluster/templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.resources
+          value:
+            requests:
+              cpu: 10m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+      - equal:
+          path: spec.postgresql.parameters.shared_buffers
+          value: 256MB
+  - it: allows 200 connections
+    template: charts/cnpg-cluster/templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.postgresql.parameters.max_connections
+          value: "200"
+  - it: serves TLS with the internal CA certificate that verify-full checks
+    template: charts/cnpg-cluster/templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.certificates
+          value:
+            serverCASecret: raulstechtips-internal-ca-key-pair
+            serverTLSSecret: harbor-cnpg-cluster-internal-tls
+  - it: bootstraps database app with owner app and no secret, so CNPG generates harbor-cnpg-cluster-app
+    template: charts/cnpg-cluster/templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.bootstrap.initdb
+          value:
+            database: app
+            owner: app
+  - it: renders no InfisicalStaticSecret, so the database never waits for Infisical
+    template: charts/cnpg-cluster/templates/role-secrets.yaml
+    asserts:
+      - hasDocuments:
+          count: 0

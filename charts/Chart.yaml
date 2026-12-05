@@ -11,3 +11,6 @@ dependencies:
   - name: redis
     version: 0.1.0-main-4353890-1
     repository: oci://ghcr.io/raulstechtips/charts
+  - name: cnpg-cluster
+    version: 0.2.0-main-31a8957-4
+    repository: oci://ghcr.io/raulstechtips/charts

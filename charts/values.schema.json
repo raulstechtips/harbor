@@ -68,6 +68,9 @@
     "redis": {
       "type": "object"
     },
+    "cnpg-cluster": {
+      "type": "object"
+    },
     "infisical": {
       "type": "object",
       "additionalProperties": false,
