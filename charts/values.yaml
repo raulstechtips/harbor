@@ -77,11 +77,9 @@ cnpg-cluster:
   walStorage:
     # Low write rate; the chart derives the WAL limits from this size.
     size: 2Gi
-  # The chart calculates the Postgres memory and parallel worker parameters from these limits.
-  resources:
-    limits:
-      cpu: "4"
-      memory: 2Gi
+  # Resources stay at the cnpg-cluster defaults. If you raise resources.limits.memory, also raise
+  # resources.requests.memory to at least 25% of it: the chart sets shared_buffers to 25% of the
+  # limit, and the CNPG webhook rejects a memory request lower than shared_buffers.
   postgresql:
     parameters:
       # Room for harbor.database.maxOpenConns on every pod that uses the database.

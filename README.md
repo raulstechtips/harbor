@@ -53,7 +53,7 @@ The upstream Harbor Redis remains disabled (`harbor.redis.type: external`).
 | `ingressRoute` | Enabled switch, host, TLS Secret, entry points, class, middlewares |
 | `harbor` | Values passed unchanged to the dependency |
 | `redis` | Custom Redis dependency; standalone, existing credential Secret, TLS disabled |
-| `cnpg-cluster` | Own CNPG cluster: `storage.size: 5Gi`, `walStorage.size: 2Gi`, limits 4 CPU / 2Gi, `max_connections: "200"`; other keys from the cnpg-cluster chart |
+| `cnpg-cluster` | Own CNPG cluster: `storage.size: 5Gi`, `walStorage.size: 2Gi`, `max_connections: "200"`, default resources; other keys from the cnpg-cluster chart |
 
 Secret sync and routing are off by default. Redis is installed by default.
 `cluster-config/apps/dev/harbor.yaml` enables
@@ -70,8 +70,11 @@ The `cnpg-cluster` dependency creates the CNPG cluster `harbor-cnpg-cluster` in 
 release namespace:
 
 - 3 instances, one per node, with a switchover on updates.
-- 5Gi data and 2Gi WAL storage (Longhorn local). Limits 4 CPU and 2Gi memory for
-  each instance. The chart calculates the Postgres and WAL parameters from the
+- 5Gi data and 2Gi WAL storage (Longhorn local). Resources are the cnpg-cluster
+  defaults; an environment can raise them in its values. If you raise the memory
+  limit, raise the memory request to at least 25% of it, because the chart sets
+  `shared_buffers` to 25% of the limit and CNPG rejects a request lower than
+  `shared_buffers`. The chart calculates the Postgres and WAL parameters from the
   limits and the WAL size. `max_connections` is 200.
 - TLS from the internal CA, daily volume snapshot backups with 14-day retention.
 - `initdb` creates database `app` with owner `app`. CNPG generates the password and

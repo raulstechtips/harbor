@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add our `cnpg-cluster` chart as a dependency, so Harbor has its own CNPG cluster `harbor-cnpg-cluster` (3 instances, 5Gi data, 2Gi WAL, limits 4 CPU / 2Gi, `max_connections` 200). Harbor now connects to `harbor-cnpg-cluster-rw`, database `app`, with the Secret `harbor-cnpg-cluster-app` that CNPG generates, over TLS with `sslmode=verify-full` and the internal CA ([DEVSECOPS-232](https://raulstechtips.atlassian.net/browse/DEVSECOPS-232)).
+- Add our `cnpg-cluster` chart as a dependency, so Harbor has its own CNPG cluster `harbor-cnpg-cluster` (3 instances, 5Gi data, 2Gi WAL, `max_connections` 200, default resources). Harbor now connects to `harbor-cnpg-cluster-rw`, database `app`, with the Secret `harbor-cnpg-cluster-app` that CNPG generates, over TLS with `sslmode=verify-full` and the internal CA ([DEVSECOPS-232](https://raulstechtips.atlassian.net/browse/DEVSECOPS-232)).
 
 ### Changed
 

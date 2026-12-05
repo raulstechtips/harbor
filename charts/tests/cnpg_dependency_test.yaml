@@ -29,7 +29,7 @@ tests:
       - equal:
           path: spec.walStorage.size
           value: 2Gi
-  - it: limits each instance to 4 CPU and 2Gi and keeps the chart default requests
+  - it: keeps the cnpg-cluster default resources, with a memory request that covers shared_buffers
     template: charts/cnpg-cluster/templates/cluster.yaml
     asserts:
       - equal:
@@ -39,17 +39,17 @@ tests:
               cpu: 10m
               memory: 256Mi
             limits:
-              cpu: "4"
-              memory: 2Gi
-  - it: allows 200 connections and derives the parallel workers from 4 CPU
+              cpu: "2"
+              memory: 1Gi
+      - equal:
+          path: spec.postgresql.parameters.shared_buffers
+          value: 256MB
+  - it: allows 200 connections
     template: charts/cnpg-cluster/templates/cluster.yaml
     asserts:
       - equal:
           path: spec.postgresql.parameters.max_connections
           value: "200"
-      - equal:
-          path: spec.postgresql.parameters.max_parallel_workers
-          value: "4"
   - it: serves TLS with the internal CA certificate that verify-full checks
     template: charts/cnpg-cluster/templates/cluster.yaml
     asserts:
