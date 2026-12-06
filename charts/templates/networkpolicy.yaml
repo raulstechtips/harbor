@@ -1,0 +1,105 @@
+{{- if eq (include "harbor-wrapper.activeProfile" .) "prod" }}
+{{- /*
+prod only: deny all traffic to and from the Harbor pods. Harbor pods may talk to each other;
+only nginx accepts traffic from Traefik. Other profiles (dev) render no NetworkPolicy.
+*/ -}}
+{{- $np := .Values.networkPolicy }}
+{{- $cnpg := index .Values "cnpg-cluster" | default dict }}
+{{- $cnpgName := $cnpg.fullnameOverride | default (printf "%s-cnpg-cluster" .Release.Name) }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-harbor
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "harbor-wrapper.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app: harbor
+      release: {{ .Release.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Harbor parts (nginx, core, portal, registry, jobservice) talk to each other.
+    - from:
+        - podSelector:
+            matchLabels:
+              app: harbor
+              release: {{ .Release.Name }}
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: harbor
+              release: {{ .Release.Name }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    # Own Postgres (cnpg-cluster dependency).
+    - to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: {{ $cnpgName }}
+      ports:
+        - { port: 5432, protocol: TCP }
+    # Own Redis (redis dependency).
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: redis
+              app.kubernetes.io/instance: {{ .Release.Name }}
+      ports:
+        - { port: 6379, protocol: TCP }
+    # Apps behind Traefik by their public host names (S3 on MinIO, Keycloak login).
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.traefik.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml $np.traefik.podLabels | nindent 14 }}
+      ports:
+        - { port: {{ $np.traefik.websecurePort }}, protocol: TCP }
+    # Public internet only (proxy cache, replication). Private and link-local ranges stay blocked.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              {{- toYaml $np.publicEgress.except | nindent 14 }}
+---
+# The only way in from outside Harbor: Traefik to nginx.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-harbor-nginx
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "harbor-wrapper.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app: harbor
+      release: {{ .Release.Name }}
+      component: nginx
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.traefik.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml $np.traefik.podLabels | nindent 14 }}
+      ports:
+        - { port: 8080, protocol: TCP }
+{{- end }}

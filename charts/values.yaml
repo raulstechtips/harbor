@@ -1,4 +1,27 @@
 # Environment values live in cluster-config. No secret values here.
+
+# prod -> render the NetworkPolicies (templates/networkpolicy.yaml). dev -> no NetworkPolicies.
+# Set global.activeProfile in cluster-config: it wins over this value and also reaches cnpg-cluster.
+activeProfile: prod
+
+# Used only when the active profile is prod. The Harbor pods get a default deny, then:
+# ingress from other Harbor pods, and Traefik to nginx 8080; egress to Harbor pods, DNS,
+# own Postgres, own Redis, Traefik (S3 and Keycloak by public host name) and public internet addresses.
+networkPolicy:
+  traefik:
+    namespace: traefik
+    podLabels:
+      app.kubernetes.io/name: traefik
+    # Traefik container port behind the websecure entry point (443 on the LoadBalancer).
+    websecurePort: 8443
+  publicEgress:
+    # Address ranges blocked inside the public internet rule (private and link-local).
+    except:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 169.254.0.0/16
+
 infisical:
   authRef:
     name: ""
@@ -84,6 +107,12 @@ cnpg-cluster:
     parameters:
       # Room for harbor.database.maxOpenConns on every pod that uses the database.
       max_connections: "200"
+  # Only Harbor pods (release harbor) may connect to the database (prod profile).
+  networkPolicy:
+    clients:
+      - matchLabels:
+          app: harbor
+          release: harbor
 
 ingressRoute:
   enabled: false

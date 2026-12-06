@@ -46,6 +46,8 @@ The upstream Harbor Redis remains disabled (`harbor.redis.type: external`).
 
 | Key | Use |
 | --- | --- |
+| `activeProfile` | `prod` (default) renders the NetworkPolicies, `dev` renders none. `global.activeProfile` wins and also reaches `cnpg-cluster` |
+| `networkPolicy.traefik`, `networkPolicy.publicEgress.except` | Traefik pods (the only source for nginx, and an egress target), and the ranges blocked in the public internet rule |
 | `infisical.authRef` | Existing InfisicalAuth name and namespace |
 | `infisical.projectSlug`, `environmentSlug` | Environment connection |
 | `adminSecret`, `secretKey`, `registrySecret`, `s3Secret` | Enabled switch, target name, path, recursive flag, refresh interval, key mapping |

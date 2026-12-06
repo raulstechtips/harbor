@@ -6,6 +6,11 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end -}}
 
+{{/* Active profile: global.activeProfile (also read by the cnpg-cluster dependency) wins over activeProfile. */}}
+{{- define "harbor-wrapper.activeProfile" -}}
+{{- dig "activeProfile" "" (.Values.global | default dict) | default .Values.activeProfile -}}
+{{- end -}}
+
 {{/* Shared spec for the independently enabled secret mappings. */}}
 {{- define "harbor-wrapper.secret" -}}
 {{- $root := .root -}}
