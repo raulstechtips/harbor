@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Update the `cnpg-cluster` dependency to `0.2.0-feature-devsecops-233-89f6b4c-1554b62-1`. The default `storage` and `walStorage` StorageClass is now `longhorn-storage-class-cnpg`. Existing PVCs keep their class; only new PVCs get it ([DEVSECOPS-233](https://raulstechtips.atlassian.net/browse/DEVSECOPS-233)).
 - Limit the Harbor database pool to 25 open and 5 idle connections for each pod ([DEVSECOPS-232](https://raulstechtips.atlassian.net/browse/DEVSECOPS-232)).
 - Read the S3 credentials from Infisical `/minio/users/harbor/rw` (not recursive) instead of `/minio/users/longhorn` ([DEVSECOPS-232](https://raulstechtips.atlassian.net/browse/DEVSECOPS-232)).
 - Turn off `argo-deploy` in CI; the prod Application version is set by hand ([DEVSECOPS-232](https://raulstechtips.atlassian.net/browse/DEVSECOPS-232)).
