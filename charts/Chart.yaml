@@ -12,5 +12,5 @@ dependencies:
     version: 0.1.0-main-4353890-1
     repository: oci://ghcr.io/raulstechtips/charts
   - name: cnpg-cluster
-    version: 0.2.0-feature-devsecops-233-89f6b4c-1554b62-1
+    version: 0.2.0-main-60e1817-6
     repository: oci://ghcr.io/raulstechtips/charts

@@ -11,8 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add our `cnpg-cluster` chart as a dependency, so Harbor has its own CNPG cluster `harbor-cnpg-cluster` (3 instances, 5Gi data, 2Gi WAL, `max_connections` 200, default resources). Harbor now connects to `harbor-cnpg-cluster-rw`, database `app`, with the Secret `harbor-cnpg-cluster-app` that CNPG generates, over TLS with `sslmode=verify-full` and the internal CA ([DEVSECOPS-232](https://raulstechtips.atlassian.net/browse/DEVSECOPS-232)).
 
+- Add `activeProfile` (default `prod`, `global.activeProfile` wins). With `prod`, NetworkPolicies deny all traffic to and from the Harbor pods except: traffic between Harbor pods; Traefik to nginx on 8080; egress to DNS, the own Postgres and Redis, Traefik, and public internet addresses (private and link-local ranges blocked). The `cnpg-cluster` dependency lets only Harbor pods connect to the database ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
+
 ### Changed
 
+- Update the `cnpg-cluster` dependency to `0.2.0-main-60e1817-6`, the version with NetworkPolicies ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 - Update the `cnpg-cluster` dependency to `0.2.0-feature-devsecops-233-89f6b4c-1554b62-1`. The default `storage` and `walStorage` StorageClass is now `longhorn-storage-class-cnpg`. Existing PVCs keep their class; only new PVCs get it ([DEVSECOPS-233](https://raulstechtips.atlassian.net/browse/DEVSECOPS-233)).
 - Limit the Harbor database pool to 25 open and 5 idle connections for each pod ([DEVSECOPS-232](https://raulstechtips.atlassian.net/browse/DEVSECOPS-232)).
 - Read the S3 credentials from Infisical `/minio/users/harbor/rw` (not recursive) instead of `/minio/users/longhorn` ([DEVSECOPS-232](https://raulstechtips.atlassian.net/browse/DEVSECOPS-232)).
