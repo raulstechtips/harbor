@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Set `argo-release-targets` in `project-pipeline-config.yaml`. When `argo-deploy` is on, a release opens a `cluster-config` pull request for `argo/prod/harbor.yaml`. The library no longer uses `project-name` as a default target ([DEVSECOPS-239](https://raulstechtips.atlassian.net/browse/DEVSECOPS-239)).
 - Update the `cnpg-cluster` dependency to `0.2.0-main-60e1817-6`, the version with NetworkPolicies ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 - Update the `cnpg-cluster` dependency to `0.2.0-feature-devsecops-233-89f6b4c-1554b62-1`. The default `storage` and `walStorage` StorageClass is now `longhorn-storage-class-cnpg`. Existing PVCs keep their class; only new PVCs get it ([DEVSECOPS-233](https://raulstechtips.atlassian.net/browse/DEVSECOPS-233)).
 - Limit the Harbor database pool to 25 open and 5 idle connections for each pod ([DEVSECOPS-232](https://raulstechtips.atlassian.net/browse/DEVSECOPS-232)).

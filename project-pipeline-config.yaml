@@ -3,6 +3,8 @@ project-config:
   project-description: "Helm chart that installs the Harbor container registry in the cluster"
   project-namespace: harbor
   publish-targets: [ghcr]
+  argo-release-targets:
+    - harbor
   pipeline-steps:
     helm-test: true
     trivy-scan: true
