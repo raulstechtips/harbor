@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.0.0] - 2026-12-12
+
+### Added
+
 - [DEVSECOPS-245](https://raulstechtips.atlassian.net/browse/DEVSECOPS-245)
     - Fix CHANGELOG formatting.
     - Update Jenkins Shared Library to 1.0.0
@@ -35,8 +43,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Read the S3 credentials from Infisical `/minio/users/harbor/rw` (not recursive) instead of `/minio/users/longhorn`.
     - Turn off `argo-deploy` in CI; the prod Application version is set by hand.
 
-### Fixed
-
 ## [0.1.0] - 2026-11-08
 
 ### Changed
@@ -44,5 +50,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [DEVSECOPS-190](https://raulstechtips.atlassian.net/browse/DEVSECOPS-190)
     - Add our custom Redis chart as a dependency.
 
-[Unreleased]: https://github.com/raulstechtips/harbor/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/raulstechtips/harbor/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/raulstechtips/harbor/compare/0.1.0...1.0.0
 [0.1.0]: https://github.com/raulstechtips/harbor/releases/tag/0.1.0
