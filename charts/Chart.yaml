@@ -2,7 +2,7 @@ apiVersion: v2
 name: harbor
 description: Harbor container registry with Infisical secrets and a Traefik route
 type: application
-version: 1.0.0
+version: 1.1.0-main-ed9c7-11
 appVersion: "2.14.0"
 dependencies:
   - name: harbor
