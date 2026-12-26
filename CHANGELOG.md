@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-251](https://raulstechtips.atlassian.net/browse/DEVSECOPS-251)
+  - Upgrade the `cnpg-cluster` chart from `0.2.0-main-60e1817-6` to `1.0.1`. The database certificate is now valid for 90 days instead of 1 year. The backup cleanup job also gets the image `alpine/k8s` `1.37.3`.
+
 - [DEVSECOPS-250](https://raulstechtips.atlassian.net/browse/DEVSECOPS-250)
   - Upgrade `jenkins-shared-library` from `1.1.0` to `1.2.0`.
 
