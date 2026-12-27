@@ -1,12 +1,12 @@
 dependencies:
 - name: harbor
   repository: https://helm.goharbor.io
-  version: 1.18.0
+  version: 1.20.0
 - name: redis
   repository: oci://ghcr.io/raulstechtips/charts
-  version: 0.1.0-main-4353890-1
+  version: 0.1.0
 - name: cnpg-cluster
   repository: oci://ghcr.io/raulstechtips/charts
   version: 1.0.1
-digest: sha256:462af92f754727c8557d4caf182ada66e9e13419729224859eaf9d0f6f7fb179
-generated: "2026-12-25T20:22:13.479485-05:00"
+digest: sha256:f095aa2e4d5f721a08169eb51bc5550a4ec8b1b415af7cdc2db5492a77329512
+generated: "2026-12-27T21:56:40.826928514Z"
