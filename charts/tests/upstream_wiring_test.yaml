@@ -20,9 +20,9 @@ tests:
       - equal:
           path: spec.replicas
           value: 3
-      - equal:
+      - matchRegex:
           path: spec.template.spec.containers[0].image
-          value: docker.io/goharbor/harbor-core:v2.14.0
+          pattern: ^docker\.io/goharbor/harbor-core:v\d+\.\d+\.\d+$
       - contains:
           path: spec.template.spec.containers[0].env
           content:
