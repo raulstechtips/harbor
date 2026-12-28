@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependency updates
+  - Upgrade the `harbor` chart from `1.18.0` to `1.20.0`.
+  - Upgrade `jenkins-shared-library` from `1.2.0` to `1.3.0`.
+  - Upgrade the `redis` chart from `0.1.0-main-4353890-1` to `0.1.0`.
+
 ### Fixed
 
 - [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
