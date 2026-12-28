@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+### Fixed
+
+## [1.2.0] - 2026-12-28
+
+### Changed
+
 - Dependency updates
   - Upgrade the `harbor` chart from `1.18.0` to `1.20.0`.
   - Upgrade `jenkins-shared-library` from `1.2.0` to `1.3.0`.
@@ -75,7 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [DEVSECOPS-190](https://raulstechtips.atlassian.net/browse/DEVSECOPS-190)
     - Add our custom Redis chart as a dependency.
 
-[Unreleased]: https://github.com/raulstechtips/harbor/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/raulstechtips/harbor/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/raulstechtips/harbor/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/raulstechtips/harbor/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/raulstechtips/harbor/compare/0.1.0...1.0.0
 [0.1.0]: https://github.com/raulstechtips/harbor/releases/tag/0.1.0
