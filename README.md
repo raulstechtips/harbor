@@ -2,13 +2,12 @@
 
 ## Purpose
 
-Install upstream Harbor chart 1.18.0, application 2.14.0, without changes to its
+Install the upstream Harbor chart without changes to its
 templates. Add five InfisicalStaticSecrets and the existing Traefik IngressRoute.
 Harbor uses its own CNPG cluster from our `cnpg-cluster` chart (see Database
 dependency) and S3 storage (MinIO).
 This wrapper also installs our custom Redis chart from
-`oci://ghcr.io/raulstechtips/charts/redis`, pinned to
-`0.1.0-main-4353890-1`.
+`oci://ghcr.io/raulstechtips/charts/redis`.
 The upstream Harbor Redis remains disabled (`harbor.redis.type: external`).
 
 ## Before first install

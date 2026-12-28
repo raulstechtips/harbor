@@ -122,7 +122,7 @@ ingressRoute:
   host: ""
   tlsSecretName: ""
 
-# Only differences from upstream 1.18.0 defaults. Its default image tags are already v2.14.0.
+# Only differences from the upstream defaults. The image tags come from the upstream chart.
 harbor:
   # Traefik terminates TLS and routes to the plain ClusterIP Service "harbor".
   expose:

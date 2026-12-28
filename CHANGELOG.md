@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
   - Check the image name in the chart tests, but not its exact version. A version update no longer fails the tests.
 
+### Removed
+
+- [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
+  - Remove the optional `appVersion` from `charts/Chart.yaml`, and the dependency version numbers from `README.md` and `charts/values.yaml`. Renovate updates the version in `charts/Chart.yaml`, so these copies became out of date.
+
 ## [1.1.0] - 2026-12-26
 
 ### Changed
