@@ -77,7 +77,10 @@ release namespace:
   `shared_buffers` to 25% of the limit and CNPG rejects a request lower than
   `shared_buffers`. The chart calculates the Postgres and WAL parameters from the
   limits and the WAL size. `max_connections` is 200.
-- TLS from the internal CA, daily volume snapshot backups with 14-day retention.
+- TLS from the internal CA, daily Longhorn volume snapshot backups with 14-day
+  retention. For backups to S3, set `cnpg-cluster.barmanCloudBackup.enabled: true`
+  and `cnpg-cluster.backup.enabled: false`. The `cnpg-cluster` README has the
+  migration and restore steps.
 - `initdb` creates database `app` with owner `app`. CNPG generates the password and
   writes the Secret `harbor-cnpg-cluster-app`.
 
